@@ -69,6 +69,7 @@ class GatewaySpec:
     jobs: JobsSpec
     max_hold_s: float = 120.0
     idle_unload_s: float = 0.0
+    idle_exit_s: float = 600.0
     queue_timeout_s: float = 1800.0
 
     def route_for(self, model: str | None) -> tuple[RouteSpec | None, BackendSpec]:
@@ -173,5 +174,6 @@ def load_gateway(user_file: Path | None = None) -> GatewaySpec:
         default_route=default_route, backends=backends, routes=routes, profiles=profiles,
         jobs=jobs, max_hold_s=float(swap.get("max_hold_s", 120)),
         idle_unload_s=float(swap.get("idle_unload_s", 0)),
+        idle_exit_s=float(swap.get("idle_exit_s", 600)),
         queue_timeout_s=float(raw.get("queue_timeout_s", 1800)),
     )

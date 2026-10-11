@@ -83,16 +83,38 @@ class ServerController:
 
 
 class Gateway:
-    def __init__(self, spec: GatewaySpec, controller: Any = None, jobs: JobManager | None = None) -> None:
+    def __init__(self, spec: GatewaySpec, controller: Any = None, jobs: JobManager | None = None,
+                 exit_when_idle: bool = False) -> None:
         self.spec = spec
+        self.exit_when_idle = exit_when_idle
         self.token = ensure_token(spec.token_file)
         self.controller = controller or ServerController(spec.profiles, aixyad_paths.home() / "servers")
         self.scheduler = Scheduler(list(spec.backends.values()), self.controller,
-                                   max_hold_s=spec.max_hold_s, idle_unload_s=spec.idle_unload_s)
+                                   max_hold_s=spec.max_hold_s, idle_unload_s=spec.idle_unload_s,
+                                   is_held=self.jobs_active)
         host, port = spec.listen[0]
         self.url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}"
         self.jobs = jobs or JobManager(spec.jobs, self.url, self.token)
         self._stop = threading.Event()
+
+    def jobs_active(self) -> bool:
+        """An agent job is planning or running, so its models must stay loaded between its requests."""
+        return self.jobs.counts()["running"] > 0
+
+    @property
+    def stopped(self) -> bool:
+        return self._stop.is_set()
+
+    def check_idle_exit(self, quiet_since: float | None, now: float) -> float | None:
+        """With --exit-when-idle, stop once nothing has been loaded, running or queued for idle_exit_s."""
+        if not self.exit_when_idle or not self.scheduler.is_quiet() or self.jobs_active():
+            return None
+        if quiet_since is None:
+            return now
+        if now - quiet_since >= self.spec.idle_exit_s:
+            print(f"idle for {self.spec.idle_exit_s:.0f}s with no model loaded: exiting", flush=True)
+            self._stop.set()
+        return quiet_since
 
     def authorized(self, headers: Any, query: dict[str, list[str]] | None = None) -> bool:
         candidates = []
@@ -118,9 +140,10 @@ class Gateway:
 
     def background(self) -> None:
         """Health of LAN backends every 15 s; scheduler housekeeping every 5 s."""
-        last_health = 0.0
+        last_health, quiet_since = 0.0, None
         while not self._stop.wait(5):
             self.scheduler.tick()
+            quiet_since = self.check_idle_exit(quiet_since, time.monotonic())
             if time.monotonic() - last_health < 15:
                 continue
             last_health = time.monotonic()
@@ -307,8 +330,8 @@ class Handler(BaseHTTPRequestHandler):
         return None
 
 
-def serve(spec: GatewaySpec) -> None:
-    gateway = Gateway(spec)
+def serve(spec: GatewaySpec, exit_when_idle: bool = False) -> None:
+    gateway = Gateway(spec, exit_when_idle=exit_when_idle)
     handler = type("BoundHandler", (Handler,), {"gateway": gateway})
     servers = [ThreadingHTTPServer(address, handler) for address in spec.listen]
     for server in servers:
@@ -318,7 +341,7 @@ def serve(spec: GatewaySpec) -> None:
     print(f"gateway on {', '.join(f'http://{h}:{p}' for h, p in spec.listen)}; "
           f"phone/browser: {gateway.url}/ui?token=<token> (python -m local_ai.gateway --print-token)", flush=True)
     try:
-        while True:
+        while not gateway.stopped:
             time.sleep(1)
     except KeyboardInterrupt:
         pass
@@ -331,12 +354,14 @@ def serve(spec: GatewaySpec) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--print-token", action="store_true")
+    parser.add_argument("--exit-when-idle", action="store_true",
+                        help="exit after swap.idle_exit_s with no model loaded and no work (used when an editor starts it)")
     args = parser.parse_args(argv)
     spec = load_gateway()
     if args.print_token:
         print(ensure_token(spec.token_file))
         return 0
-    serve(spec)
+    serve(spec, exit_when_idle=args.exit_when_idle)
     return 0
 
 

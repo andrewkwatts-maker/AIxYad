@@ -87,9 +87,12 @@ class Scheduler:
         *,
         max_hold_s: float = 120.0,
         idle_unload_s: float = 0.0,
+        is_held: Callable[[], bool] = lambda: False,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        # is_held: True while work outside single requests (an agent job) still needs the models.
         self._controller = controller
+        self._is_held = is_held
         self._max_hold_s = max_hold_s
         self._idle_unload_s = idle_unload_s
         self._clock = clock
@@ -174,6 +177,12 @@ class Scheduler:
                 backend.error = None if reachable else error
                 self._cond.notify_all()
 
+    def is_quiet(self) -> bool:
+        """True when no managed model is loaded and no request is running or queued."""
+        with self._cond:
+            return all(not b.busy and not b.waiting and (not b.spec.managed or b.state not in _LOADED)
+                       for b in self._backends.values())
+
     def tick(self) -> None:
         """Periodic housekeeping (idle unload); call every few seconds."""
         with self._cond:
@@ -250,7 +259,7 @@ class Scheduler:
             elif loaded.state == DRAINING:
                 loaded.state = READY  # the others gave up waiting; carry on
             elif (idle and loaded.state == READY and self._idle_unload_s > 0
-                  and now - loaded.last_used > self._idle_unload_s):
+                  and now - loaded.last_used > self._idle_unload_s and not self._is_held()):
                 self._begin_stop(loaded)
 
     def _begin_start(self, backend: _Backend) -> None:

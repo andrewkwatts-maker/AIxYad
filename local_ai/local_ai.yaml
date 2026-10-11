@@ -100,7 +100,8 @@ gateway:
   queue_timeout_s: 1800
   swap:
     max_hold_s: 120                # a loaded model keeps the GPU this long while another waits
-    idle_unload_s: 0               # 0 keeps a loaded model until something else needs the GPU
+    idle_unload_s: 900             # unload a model 15 min after its last request (never during a job); 0 = keep
+    idle_exit_s: 600               # with --exit-when-idle: exit 10 min after the models are unloaded and nothing runs
   backends:
     big:                           # url, model name and slot count come from the profile
       profile: big

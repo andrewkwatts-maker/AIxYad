@@ -533,3 +533,28 @@ def test_event_cursor_never_skips(tmp_path, repo):
             break
         after = page["next"]
     assert seen == list(range(1, len(seen) + 1)) and len(seen) >= 3  # contiguous, nothing skipped
+
+
+def test_idle_unload_waits_for_jobs_and_last_request():
+    now, held = [0.0], [True]
+    ctl = FakeController()
+    sched = Scheduler([managed("big")], ctl, idle_unload_s=10, is_held=lambda: held[0], clock=lambda: now[0])
+    sched.acquire("big", 5).release()
+    now[0] = 50
+    sched.tick()
+    assert sched.status()[0]["state"] == READY  # a job is still running: keep the model
+    held[0] = False
+    sched.tick()
+    assert wait_for(lambda: sched.status()[0]["state"] == STOPPED)
+    assert sched.is_quiet()
+
+
+def test_gateway_exits_only_after_a_quiet_spell(gateway):
+    _, gw = gateway
+    gw.exit_when_idle = True
+    quiet = gw.check_idle_exit(None, 100.0)
+    assert quiet == 100.0 and not gw.stopped
+    gw.check_idle_exit(quiet, 100.0 + gw.spec.idle_exit_s - 1)
+    assert not gw.stopped
+    gw.check_idle_exit(quiet, 100.0 + gw.spec.idle_exit_s)
+    assert gw.stopped

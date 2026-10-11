@@ -558,3 +558,11 @@ def test_gateway_exits_only_after_a_quiet_spell(gateway):
     assert not gw.stopped
     gw.check_idle_exit(quiet, 100.0 + gw.spec.idle_exit_s)
     assert gw.stopped
+
+
+def test_models_list_labels_each_route_with_its_model(gateway):
+    base, gw = gateway
+    entries = json.loads(call(base, "/v1/models", token=gw.token)[2])["data"]
+    by_id = {e["id"]: e for e in entries}
+    assert by_id["worker"]["model"] == "small-model" and by_id["worker"]["label"].startswith("worker — small-model")
+    assert "direct" in by_id["small-model"]["label"]

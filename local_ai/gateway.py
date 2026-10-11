@@ -135,8 +135,17 @@ class Gateway:
                 "jobs": self.jobs.counts()}
 
     def models(self) -> dict:
-        names = list(self.spec.routes) + [b.model for b in self.spec.backends.values()]
-        return {"object": "list", "data": [{"id": n, "object": "model", "owned_by": "local"} for n in names]}
+        """Routes first, then each backend's own model name; `label` is what a model picker shows."""
+        entries = []
+        for name, route in self.spec.routes.items():
+            backend = self.spec.backends[route.backend]
+            thinking = {True: ", thinking", False: ""}.get(route.thinking, "")
+            entries.append({"id": name, "label": f"{name} — {backend.model}{thinking}",
+                            "backend": backend.name, "model": backend.model})
+        for backend in self.spec.backends.values():
+            entries.append({"id": backend.model, "label": f"{backend.model} (direct, no route settings)",
+                            "backend": backend.name, "model": backend.model})
+        return {"object": "list", "data": [{**e, "object": "model", "owned_by": "local"} for e in entries]}
 
     def background(self) -> None:
         """Health of LAN backends every 15 s; scheduler housekeeping every 5 s."""

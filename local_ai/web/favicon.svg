@@ -1,28 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>AI × יד</title>
-  <!-- Simplified mark for 16-48 px: no lettering, grid or circuits; heavier strokes. -->
+  <!-- Simplified mark for 16-48 px: no lettering, circuits or sphere; heavier ribbons. -->
   <defs>
-    <clipPath id="tile"><rect width="1024" height="1024" rx="224"/></clipPath>
-    <clipPath id="globe"><circle cx="512" cy="430" r="300"/></clipPath>
-    <radialGradient id="sphere" cx="0.38" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#FDF1E4"/><stop offset="0.65" stop-color="#F3D6BA"/><stop offset="1" stop-color="#E4B48D"/>
+    <clipPath id="emblem"><circle cx="512" cy="448" r="352"/></clipPath>
+    <radialGradient id="copper" cx="0.42" cy="0.38" r="0.75">
+      <stop offset="0" stop-color="#E7AA75"/><stop offset="0.6" stop-color="#C9844F"/><stop offset="1" stop-color="#94532C"/>
+    </radialGradient>
+    <radialGradient id="cream" cx="0.5" cy="0.45" r="0.7">
+      <stop offset="0" stop-color="#FFFBF4"/><stop offset="1" stop-color="#F1E2CE"/>
+    </radialGradient>
+    <radialGradient id="seed" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#F6CDA6"/><stop offset="0.55" stop-color="#C27A4A"/><stop offset="1" stop-color="#7E4120"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.3" stop-color="#CFF6F2" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#8FE3DA" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="hand" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#26797D"/><stop offset="1" stop-color="#154E52"/>
+      <stop offset="0" stop-color="#2A8084"/><stop offset="1" stop-color="#154E52"/>
     </linearGradient>
   </defs>
-  <g clip-path="url(#tile)">
-    <rect width="1024" height="1024" fill="#F7EFE4"/>
-    <circle cx="512" cy="430" r="300" fill="url(#sphere)"/>
-    <g clip-path="url(#globe)" fill="none" stroke-linecap="round">
-      <path d="M270 190 C410 330 614 620 754 730" stroke="#C27A4A" stroke-width="56"/>
-      <path d="M754 190 C614 330 410 620 270 730" stroke="#1F6E72" stroke-width="56"/>
+  <circle cx="512" cy="448" r="352" fill="url(#copper)"/>
+  <g clip-path="url(#emblem)">
+    <g fill="url(#cream)">
+      <path d="M512 448 C420 396 404 196 470 136 C520 92 610 120 612 210 C616 300 560 384 512 448 Z"/>
+      <path d="M 512 448 C 604 500 620 700 554 760 C 504 804 414 776 412 686 C 408 596 464 512 512 448 Z"/>
+      <path d="M512 448 C472 352 300 300 218 372 C156 428 178 528 268 548 C360 568 456 520 512 448 Z"/>
+      <path d="M 512 448 C 552 544 724 596 806 524 C 868 468 846 368 756 348 C 664 328 568 376 512 448 Z"/>
     </g>
-    <circle cx="512" cy="430" r="300" fill="none" stroke="#1F6E72" stroke-width="44"/>
-    <circle cx="512" cy="472" r="44" fill="#FFFFFF" stroke="#8FE3DA" stroke-width="16"/>
-    <path fill="url(#hand)" d="M150 1024 C230 960 300 900 370 870 C470 830 600 820 700 790
-      C780 765 840 735 880 700 C900 682 892 650 866 656 C800 672 720 700 640 712
-      C560 704 460 706 380 700 C340 700 306 670 292 636 C286 620 262 620 262 640
-      C264 690 282 760 290 800 C250 860 170 940 60 1024 Z"/>
+    <!-- ribbons: the lobes' outlines weave a figure-8 both ways through the centre -->
+    <g fill="none" stroke-linejoin="round">
+      <g stroke="#1F6E72" stroke-width="64">
+      <path d="M512 448 C420 396 404 196 470 136 C520 92 610 120 612 210 C616 300 560 384 512 448 Z"/>
+      <path d="M 512 448 C 604 500 620 700 554 760 C 504 804 414 776 412 686 C 408 596 464 512 512 448 Z"/>
+      <path d="M512 448 C472 352 300 300 218 372 C156 428 178 528 268 548 C360 568 456 520 512 448 Z"/>
+      <path d="M 512 448 C 552 544 724 596 806 524 C 868 468 846 368 756 348 C 664 328 568 376 512 448 Z"/>
+        <circle cx="512" cy="448" r="320"/>
+      </g>
+      <g stroke="#F6EBDD" stroke-width="14" opacity="0.9">
+      <path d="M512 448 C420 396 404 196 470 136 C520 92 610 120 612 210 C616 300 560 384 512 448 Z"/>
+      <path d="M 512 448 C 604 500 620 700 554 760 C 504 804 414 776 412 686 C 408 596 464 512 512 448 Z"/>
+      <path d="M512 448 C472 352 300 300 218 372 C156 428 178 528 268 548 C360 568 456 520 512 448 Z"/>
+      <path d="M 512 448 C 552 544 724 596 806 524 C 868 468 846 368 756 348 C 664 328 568 376 512 448 Z"/>
+      </g>
+    </g>
   </g>
+  <circle cx="512" cy="448" r="120" fill="url(#glow)"/>
+  <circle cx="512" cy="448" r="30" fill="#FFFFFF" stroke="#8FE3DA" stroke-width="10"/>
+  <path fill="url(#hand)" transform="translate(0 -36)" d="M120 1060 C210 952 300 900 390 872 C520 836 660 820 770 770 C850 734 910 690 950 650 C972 628 966 596 940 600 C880 620 820 668 760 700 C700 730 640 770 560 800 C480 828 410 820 360 790 C320 766 296 730 290 700 C286 680 262 676 258 696 C254 740 270 800 280 840 C240 890 160 960 40 1060 Z"/>
 </svg>
